@@ -1,0 +1,50 @@
+name: Bug report
+description: Tell us what went wrong and how to reproduce it.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, follow the [security policy](https://github.com/denis-egaluev/diffside/blob/main/SECURITY.md).
+        Use sample data. Remove private code, paths, credentials, and client settings from screenshots and logs.
+  - type: input
+    id: version
+    attributes:
+      label: Diffside version or commit
+      description: Check Diffside → About Diffside. Include the build number if available.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: macOS version and Mac chip
+      placeholder: macOS 15.6, Apple M2
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client and version, if relevant
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the comparison mode and whether the changes were committed.
+      placeholder: |
+        1. Open the sample repository.
+        2. Compare saved-route with main.
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: You can attach a screenshot or a short recording using sample data.
+    validations:
+      required: true

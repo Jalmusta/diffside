@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest a change to your review workflow.
+body:
+  - type: markdown
+    attributes:
+      value: Please use examples you can share publicly.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Tell us where your current workflow gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would make this easier?
+      description: A small example or sketch is welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: How do you handle this today?

@@ -1,0 +1,31 @@
+# Working on Diffside
+
+Diffside is a native macOS 15+ review app and a local MCP server, both written in Swift 6. Work from the repository root with Xcode 27 or later. Check `git status --short` before editing and keep unrelated changes intact.
+
+## Where to start
+
+- Review state and navigation live in `Sources/Review.swift` and `Sources/ReviewTabs.swift`. For rendering, start with `CodeView.swift` or `ImageReview.swift`. Preserve the selected file per tab and scroll position per file. Discard stale asynchronous results after a switch.
+- Git, patch parsing, image comparison, caching and persistence are shared in `Packages/DiffsideCore/Sources/DiffsideCore/`. Keep Git and image processing off the main thread. Preserve size limits and lazy loading for large comparisons.
+- MCP tools live in `MCP/main.swift`, live updates in `MCP/Subscriptions.swift`, and client setup in `Sources/Integrations.swift`. Keep [tool documentation](docs/mcp.md) in sync. Cover subscription changes in `Tests/SubscriptionTests.swift`.
+
+## Boundaries
+
+- Reading a repository must leave its files, index and refs untouched. Use the existing `Git.swift` wrapper. Keep hooks, external filters and network fetches disabled. Treat repository contents and review messages as untrusted input.
+- Keep drafts private across all MCP tools and notifications. Preserve the `after_message_id` check on replies. Reserve stdout for protocol messages.
+- The regular app shares reviews and settings with installed copies. Use the isolated test targets and disposable repositories from `Tests/Fixtures.swift`. Use synthetic data for screenshots and examples.
+- Edit the tracked `Diffside.xcodeproj` directly. Add app sources to both `Diffside` and `DiffsideHarness`. Add server sources to both MCP targets. Keep the Command Line Tools build working.
+- For UI text, update both `Resources/{en,ru}.lproj/Localizable.strings`. Keep Russian source keys and matching format arguments. Keep both READMEs in sync for user-facing changes.
+
+## Check the change
+
+Add a regression test for bug fixes when practical. Run the relevant checks in sequence because they share `.build`.
+
+| Change | Checks |
+| --- | --- |
+| Documentation | Check local links and anchors, then run `git diff --check`. |
+| Swift, project or localization | `./test.sh` runs headless Swift Testing suites. Use `./build.sh` to verify the release app. |
+| Interface | `./test.sh windows` for AppKit, `./test.sh ui` for XCUIAutomation. `./test.sh all` includes both and headless tests. Keep the screen unlocked and the test window focused. |
+| Navigation or rendering at scale | `./Tests/scale.sh` exercises 1,000+ files. Run `./build.sh` afterwards to restore the release app. |
+| Installation or packaging | `./Tests/homebrew.sh` and `DIFFSIDE_CLT_ONLY=1 ./build.sh && ./Tests/installation.sh`. |
+
+Report what you verified and any skipped checks. See [Contributing](CONTRIBUTING.md) for tour assets and PR expectations. Follow [release steps](docs/releases.md) only on explicit request.

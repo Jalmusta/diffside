@@ -1,0 +1,98 @@
+<p align="center">
+  <img src="docs/images/icon.png" width="92" alt="">
+</p>
+<h1 align="center">Diffside</h1>
+<p align="center"><strong>Review your coding agent’s changes on your Mac.</strong><br>
+Compare branches, leave feedback on code or images, and check the fix in the same thread.</p>
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#review-with-an-agent">Connect an agent</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a> ·
+  <a href="README.ru.md">Русский</a>
+</p>
+
+![A reviewer asks for reading time to round up, compares the fix and marks an area on a map](docs/images/demo-en.gif)
+
+<p align="center"><sub>0.1.0 Beta · macOS 15+ · Apple silicon and Intel · English and Russian</sub></p>
+
+## Install
+
+Install with Homebrew 7 and Apple’s Command Line Tools.
+
+```sh
+brew install --cask denis-egaluev/tap/diffside
+```
+
+Homebrew verifies the [release archive](https://github.com/denis-egaluev/diffside/releases), builds the app and MCP server locally, then installs **Diffside.app** in Applications. Give the first build a few minutes. Open the app in Finder or run `diffside .` from a Git repository.
+
+<details>
+<summary>Requirements, manual installation and troubleshooting</summary>
+
+Both methods need a current Swift 6 toolchain and use a local ad hoc signature. Run `xcode-select --install` if you need the Command Line Tools. You can override the Homebrew destination with `--appdir`.
+
+To install from a checkout into `~/Applications`, run
+
+```sh
+git clone https://github.com/denis-egaluev/diffside.git
+cd diffside
+./install.sh
+```
+
+From a repository, run `open -a "$HOME/Applications/Diffside.app" .`. To switch installations, disconnect your clients in **Settings → Integrations**, quit the old app and move it to the Trash. Connect clients once from the new copy. See [migration notes](docs/releases.md#migration) for the early preview formula.
+
+If `diffside` opens another program, check `type -a diffside`. Run `"$(brew --prefix)/bin/diffside" .` to select the Homebrew launcher explicitly.
+
+</details>
+
+## Review a change
+
+Open a repository with **⌘O**. Choose a base and a branch, or review local work before committing. Diffside reads local Git data. You can review changes offline, without an account or a connected agent.
+
+| What you want to do | How |
+| --- | --- |
+| Review one task at a time | Open each repository or worktree in its own tab with **⌘T**. |
+| See what changed | Press **⌘1** for a unified view or **⌘2** for side by side. Use **File Filters** to include branch commits, local changes or both. |
+| Keep your place | Mark a file reviewed and move on with **⇧V**. Hide reviewed files to see what’s left. |
+| Compare images | Put images side by side, highlight changed pixels or drag the divider. Click a point or draw a rectangle to comment. |
+
+![A split comparison in PaperTrail with a question on lines 5–6 and an agent reply](docs/images/review.png)
+
+<details>
+<summary>What’s included in a comparison?</summary>
+
+With **Branch Commits** selected, Diffside compares the target branch with the most recent common ancestor of the two branches. Local changes compare your working tree with `HEAD`, including staged, unstaged and untracked files that Git doesn’t ignore. With both filters on, the comparison runs from the merge base to the working tree. Diffside doesn’t fetch remote branches.
+
+To try the sample map, run `./Tests/image-demo.sh "$PWD/.build/Diffside-Image-Demo" en` in a Diffside checkout. Open the generated folder with **⌘O** and compare `saved-route` with `main`.
+
+</details>
+
+## Review with an agent
+
+1. Open **Diffside → Settings → Integrations**. Connect your MCP client and restart it. Diffside supports Codex, Claude Code, Cursor and [other clients](docs/mcp.md).
+2. Drag across line numbers to comment on a range. Keep a draft private or press **⌘↩** to publish.
+3. Ask the agent in your project chat to review the published threads.
+
+   > Check my Diffside comments on this branch. Reply in each thread and leave the fixes for me to review.
+
+4. When the file changes, choose **Compare Versions** to see what changed since your comment. Resolve the thread when you’re satisfied.
+
+**What can a client read?** Published threads across all your projects, including file paths and code snippets. Drafts stay private. Your client may send data to its model provider. [Privacy](PRIVACY.md) · [Watch for new comments](docs/mcp.md#follow-a-conversation)
+
+## Update or uninstall
+
+Quit Diffside before updating. Restart connected clients after an upgrade.
+
+- **Homebrew** — `brew update` followed by `brew upgrade --cask denis-egaluev/tap/diffside`.
+- **Checkout** — `git pull --ff-only` followed by `./install.sh`.
+
+Before removing the app, disconnect clients in **Settings → Integrations**. Quit Diffside and run `brew uninstall --cask denis-egaluev/tap/diffside` or move a manual installation to the Trash. Your [local reviews](PRIVACY.md#retention-and-removal) stay on your Mac.
+
+## Contribute
+
+[Report a bug or suggest a feature](https://github.com/denis-egaluev/diffside/issues/new/choose) · [Find a first issue](https://github.com/denis-egaluev/diffside/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Report a security issue privately](SECURITY.md)
+
+Open [Diffside.xcodeproj](Diffside.xcodeproj) in Xcode 27 or later. Choose **Diffside** and **My Mac**, then use **⌘R** to run or **⌘U** to test. See [Contributing](CONTRIBUTING.md) for the command-line tests and sample projects.
+
+## License
+
+The code and documentation use the [MIT license](LICENSE). Keep the copyright and license notices when redistributing them. You can sell your own builds under a distinct name with your own logo and icon. The [branding policy](BRANDING.md) covers the Diffside name and artwork. Third-party names and logos belong to their owners.

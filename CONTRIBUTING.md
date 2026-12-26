@@ -1,0 +1,77 @@
+# Contributing to Diffside
+
+Bug reports, small fixes, translations, and ideas for better reviews are welcome. You can write in English or Russian. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Start with the problem
+
+Search [existing issues](https://github.com/denis-egaluev/diffside/issues) first. If you can reproduce a bug in a small public example, include the steps. Replace real repository names, paths, comments, and code with sample data. Report security issues [privately](SECURITY.md).
+
+For a small fix, feel free to open a pull request directly. For a new feature, a storage migration, or a change to the MCP protocol, describe the use case in an issue first so we can agree on the behavior.
+
+## Build and test
+
+Fork the repository, clone your fork, and create a branch from `main`. For development, open `Diffside.xcodeproj` in Xcode 27 or later. Select **Diffside** and **My Mac**, then press **⌘R** to run or **⌘U** to run the [test plan](Diffside.xctestplan). No project generator or developer account is required. The deployment target is macOS 15.
+
+The regular app shares settings and reviews with an installed copy. The test targets use an isolated app, disposable repositories, a separate URL scheme, and a test MCP helper. Integration tests exercise the real Codex and Claude Code CLIs with temporary profiles when those tools are installed.
+
+| Command | What it runs |
+| --- | --- |
+| `./test.sh` | Swift Testing unit and integration tests. No app window opens. |
+| `./test.sh windows` | The complete AppKit review workflow, including focus, pixel checks, MCP replies, images and tabs. |
+| `./test.sh ui` | Swift Testing and XCUIAutomation driving the app from a separate process. |
+| `./test.sh all` | All three test targets in the Diffside plan. |
+| `./build.sh` | A locally signed release at `.build/Diffside.app` for the current Mac. |
+| `./Tests/installation.sh` | Installation and upgrade checks using the release build and a temporary directory. |
+
+Run `./Tests/homebrew.sh` to check the launcher and source cask in a disposable home. The [release guide](docs/releases.md) covers the source ZIP, checksums and Homebrew cask.
+
+Window and automation tests need an unlocked graphical session. Let the test window keep focus. macOS may ask you to authorize **Enable UI Automation**. The window test builds its own examples, including a long Swift file and two images. See Xcode’s Report navigator for test results. Terminal runs store results under `.build/Xcode/Logs/Test` and window captures under `.build/Xcode/Build/Products/Debug`.
+
+## Project layout
+
+- `Packages/DiffsideCore/` is the local Swift package shared by the app and MCP server. It handles Git access, patch parsing, image comparison, caching, and review storage.
+- `Sources/` contains SwiftUI and AppKit views, review state, and client integrations.
+- `MCP/` builds the `diffside-mcp` command-line target. Xcode embeds it in `Diffside.app/Contents/MacOS/`.
+- `Shared/` keeps the app and helper on the same URL scheme. The test pair uses its own scheme and identifiers.
+- `Tests/` contains Swift Testing suites, window checks, and fixture scripts. `Resources/` contains the app icon, English and Russian strings, and tour frames.
+
+When adding a Swift file to the app, include it in both `Diffside` and `DiffsideHarness`. Server sources belong to both MCP targets. Swift Package Manager picks up new files in the core package automatically.
+
+### What runs on a pull request?
+
+For public repositories, the [macOS workflow](.github/workflows/ci.yml) checks the source cask, runs the headless test suite, builds the release app, checks installation and packages the source archive. It runs on the standard `xcode-27` runner with Xcode 27.3. To reproduce CI locally, select Xcode 27.3 and run the same scripts in order. Run the window and UI tests locally for interface changes.
+
+New here? Check the [good first issues](https://github.com/denis-egaluev/diffside/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for small tasks with a suggested starting point and a way to verify your change.
+
+### Try a change in the app
+
+```sh
+./Tests/image-demo.sh "$PWD/.build/Diffside-Image-Demo" en
+open -n -a "$PWD/.build/Diffside.app" "$PWD/.build/Diffside-Image-Demo"
+```
+
+The demo script creates a new repository and refuses to overwrite an existing one. Reuse it across builds. Compare `saved-route` with `main`. Try both text layouts, an image pin, and a draft. For large changes to navigation or rendering, `./Tests/scale.sh` runs a separate windowed test with over a thousand files.
+
+### Change text or the tour
+
+Update both `Resources/en.lproj` and `Resources/ru.lproj`. Keep format arguments compatible. Check the result in both languages and look for clipped labels in narrow windows.
+
+To regenerate tour frames on a Retina display, run `./Tests/tour-shots.sh en` and `./Tests/tour-shots.sh ru`. These scripts use sample projects. Check the cursor positions in `Sources/TourDemo.swift` and run `./build.sh` again to restore the normal build.
+
+### Regenerate the icon
+
+`Resources/AppIcon.icns` is the icon used in both distribution paths. After changing `Icon.swift`, run the following from the repository root and include the updated icon in your change.
+
+```sh
+mkdir -p .build/AppIcon.iconset
+swift Icon.swift .build/AppIcon.iconset
+iconutil -c icns .build/AppIcon.iconset -o Resources/AppIcon.icns
+```
+
+## Send a pull request
+
+Target `main`. Explain the problem, what changed, and how you tested it. Add a regression test for a bug when practical. For UI work, include a screenshot or short recording using sample data. Keep unrelated changes separate.
+
+By submitting a contribution, you agree to license your work under [MIT](LICENSE). You keep your copyright. Only submit work you have permission to license on these terms, including any required permission from your employer.
+
+The [branding policy](BRANDING.md) lets you keep the existing logo and app icon in development forks and pull requests.
