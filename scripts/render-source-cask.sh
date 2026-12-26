@@ -7,6 +7,7 @@ if [[ $# != 2 || ! "$version" =~ ^[0-9]+(\.[0-9]+){1,2}(-beta)?$ || ! "$checksum
     echo "Usage: $0 VERSION SHA256" >&2
     exit 2
 fi
+# open_diff locates the app via argv[0]. A PATH lookup alone may supply only the command name.
 cat <<RUBY
 cask "diffside" do
   version "$version"
@@ -20,7 +21,7 @@ cask "diffside" do
   depends_on macos: :sequoia
 
   app "Diffside.app"
-  binary "#{appdir}/Diffside.app/Contents/MacOS/diffside-mcp"
+  command_wrapper "diffside-mcp", executable: "#{appdir}/Diffside.app/Contents/MacOS/diffside-mcp"
   command_wrapper "diffside",
                   executable: "/bin/bash",
                   args:       ["#{staged_path}/Diffside-#{version}/scripts/homebrew-launcher.sh"],

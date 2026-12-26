@@ -17,7 +17,7 @@ checksum=$(shasum -a 256 LICENSE | cut -d' ' -f1)
 grep -Fq "version \"$version\"" "$temp/diffside.rb"
 grep -Fq "sha256 \"$checksum\"" "$temp/diffside.rb"
 grep -Fq 'app "Diffside.app"' "$temp/diffside.rb"
-grep -Fq 'binary "#{appdir}/Diffside.app/Contents/MacOS/diffside-mcp"' "$temp/diffside.rb"
+grep -Fq 'command_wrapper "diffside-mcp", executable: "#{appdir}/Diffside.app/Contents/MacOS/diffside-mcp"' "$temp/diffside.rb"
 grep -Fq 'scripts/build-with-clt.sh' "$temp/diffside.rb"
 if ./scripts/render-source-cask.sh "$version" invalid >/dev/null 2>&1; then exit 1; fi
 
