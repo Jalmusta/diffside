@@ -25,10 +25,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Show the runner toolchain
+      - name: Select Xcode for the build and system Git
         run: |
+          # Processes spawned by XCTest may not inherit DEVELOPER_DIR.
+          sudo xcode-select --switch "$DEVELOPER_DIR"
           xcodebuild -version
           swift --version
+          env -u DEVELOPER_DIR /usr/bin/git --version
       - run: ./Tests/homebrew.sh
       - run: ./test.sh
       - run: ./build.sh
