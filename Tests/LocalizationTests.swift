@@ -28,9 +28,11 @@ func translations(table: String) throws {
   let difference = Set(source.keys).symmetricDifference(english.keys)
   try #require(difference.isEmpty, "Unpaired \(table) keys: \(difference)")
   for (key, value) in english {
-    try #require(!value.isEmpty && value.range(of: "[А-Яа-яЁё]", options: .regularExpression) == nil,
+    try #require(value.range(of: "[А-Яа-яЁё]", options: .regularExpression) == nil,
                  "Missing English copy for \(key)")
-    for translation in [value, source[key]!] {
+    for (language, translation) in [("English", value), ("Russian", source[key]!)] {
+      try #require(!translation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                   "Blank \(language) translation in \(table) for \(key)")
       try #require(arguments(key) == arguments(translation), "Format mismatch in \(key)")
     }
   }
