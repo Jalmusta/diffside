@@ -5,7 +5,39 @@ import Testing
 // These checks need the actual AppKit hierarchy, individual pixels and editor state.
 // The hosted bundle runs in an isolated app with its own preferences and MCP helper.
 @MainActor
+@Suite(.serialized)
 struct WindowTests {
+  @Test("Copy the worktree path of the clicked tab without selecting it")
+  func copyWorktreePath() async throws {
+    let fixture = try await Task.detached { try Fixtures("git") }.value
+    defer { fixture.remove() }
+    let main = fixture.folder.appendingPathComponent("repo").path
+    let linked = fixture.folder.appendingPathComponent("linked worktree").path
+    try FileManager.default.moveItem(
+      atPath: fixture.folder.appendingPathComponent("base").path, toPath: linked)
+    let pasteboard = NSPasteboard(name: .init("Diffside-" + UUID().uuidString))
+    defer { pasteboard.releaseGlobally() }
+
+    let tabs = ReviewTabs(defaults: nil)
+    let first = tabs.active
+    first.open(main)
+    let second = tabs.newTab(linked)
+    for _ in 0..<200 where first.current == nil || second.repo == nil || second.busy {
+      try await Task.sleep(for: .milliseconds(50))
+    }
+    try #require(first.repo?.info.path == main && second.repo?.info.path == linked)
+    try #require(first.current != nil)
+
+    first.copyWorktreePath(to: pasteboard)
+    #expect(pasteboard.string(forType: .string) == main)
+    #expect(tabs.active === second)
+    second.copyWorktreePath(to: pasteboard)
+    #expect(pasteboard.string(forType: .string) == linked)
+
+    tabs.newTab().copyWorktreePath(to: pasteboard)
+    #expect(pasteboard.string(forType: .string) == linked)
+  }
+
   @Test("Review a branch, exchange feedback, compare images, and restore tabs")
   func reviewWorkflow() async throws {
     let fixture = try await Task.detached { try Fixtures("windows") }.value
