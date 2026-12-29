@@ -19,6 +19,10 @@ case "$1" in
       printf 'one\ntwo\nthree\n' > New.txt
     )
     ;;
+  worktrees)
+    ./Tests/fixtures.sh git "$temp"
+    git -C "$temp/repo" worktree move "$temp/base" "$temp/linked worktree"
+    ;;
   git)
     git init -q -b main "$temp/repo"
     git init -q -b main "$temp/empty"
@@ -70,9 +74,11 @@ case "$1" in
     test "$(git -C "$temp/repo" write-tree)" = "$(cat "$temp/index")"
     test "$(git -C "$temp/repo" branch --show-current)" = feature
     ;;
-  windows)
+  images)
     # The window test verifies the Russian trail name after switching from a map to code.
     ./Tests/image-demo.sh "$temp/Trails" ru
+    ;;
+  windows)
     work="$temp/work"
     git init -q -b main "$work"
     cd "$work"

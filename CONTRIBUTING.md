@@ -10,36 +10,47 @@ For a small fix, feel free to open a pull request directly. For a new feature, a
 
 ## Build and test
 
-Fork the repository, clone your fork, and create a branch from `main`. For development, open `Diffside.xcodeproj` in Xcode 27 or later. Select **Diffside** and **My Mac**, then press **⌘R** to run or **⌘U** to run the [test plan](Diffside.xctestplan). No project generator or developer account is required. The deployment target is macOS 15.
+Fork the repository, clone your fork, and create a branch from `main`. For development, open `Diffside.xcodeproj` in Xcode 27.3 or later. Select **Diffside** and **My Mac**, then press **⌘R** to run or **⌘U** to run the parallel [Quick plan](Quick.xctestplan) without opening windows. Choose the **DiffsideHarness** scheme with its [Diffside plan](Diffside.xctestplan) for window and automation tests. No project generator or developer account is required. The deployment target is macOS 15.
 
 The regular app shares settings and reviews with an installed copy. The test targets use an isolated app, disposable repositories, a separate URL scheme, and a test MCP helper. Integration tests exercise the real Codex and Claude Code CLIs with temporary profiles when those tools are installed.
 
 | Command | What it runs |
 | --- | --- |
-| `./test.sh` | Swift Testing unit and integration tests. No app window opens. |
-| `./test.sh windows` | The complete AppKit review workflow, including focus, pixel checks, MCP replies, images and tabs. |
+| `./test.sh` | Parallel Swift Testing unit and integration tests, including MCP pagination, cancellation and pending window requests. No app window opens. |
+| `./test.sh ci` | Same Quick plan with parallel testing disabled. Use this to reproduce CI. |
+| `./test.sh windows` | Independent AppKit scenarios for focus, pixels, MCP replies, images and tabs, plus database failure and retry tests. |
 | `./test.sh ui` | Swift Testing and XCUIAutomation driving the app from a separate process. |
 | `./test.sh all` | All three test targets in the Diffside plan. |
 | `./build.sh` | A locally signed release at `.build/Diffside.app` for the current Mac. |
+| `./build.sh universal` | Universal release with [Sparkle](https://sparkle-project.org/). Xcode resolves the pinned package. The Command Line Tools and Homebrew builds have no Sparkle dependency. |
+| `./Tests/updates.sh` | After the universal build, exercise the embedded updater with a local feed and disposable signing key. |
 | `./Tests/installation.sh` | Installation and upgrade checks using the release build and a temporary directory. |
+
+Run an individual window scenario from the Test navigator or pass its name to Xcode. For example, this runs only the test of line selection and discussion replies.
+
+```sh
+xcodebuild test -project Diffside.xcodeproj -scheme DiffsideHarness -testPlan Diffside \
+  -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath "$PWD/.build/Xcode" \
+  '-only-testing:DiffsideWindowTests/WindowTests/discussions()'
+```
 
 Run `./Tests/homebrew.sh` to check the launcher and source cask in a disposable home. The [release guide](docs/releases.md) covers the source ZIP, checksums and Homebrew cask.
 
-Window and automation tests need an unlocked graphical session. Let the test window keep focus. macOS may ask you to authorize **Enable UI Automation**. The window test builds its own examples, including a long Swift file and two images. See Xcode’s Report navigator for test results. Terminal runs store results under `.build/Xcode/Logs/Test` and window captures under `.build/Xcode/Build/Products/Debug`.
+Window and automation tests need an unlocked graphical session. Let the test window keep focus. macOS may ask you to authorize **Enable UI Automation**. The window test builds its own examples, including a long Swift file and two images. See Xcode’s Report navigator for test results. Terminal runs store results under `.build/Xcode/Logs/Test` and attach a window image if a scenario throws. To save all intermediate images under `.build/Xcode/Build/Products/Debug`, run `TEST_RUNNER_DIFFSIDE_CAPTURE=1 ./test.sh windows`.
 
 ## Project layout
 
-- `Packages/DiffsideCore/` is the local Swift package shared by the app and MCP server. It handles Git access, patch parsing, image comparison, caching, and review storage.
+- `Packages/DiffsideCore/` is the local Swift package shared by the app and MCP server. Its `DiffsideCore` module handles Git access, patch parsing, image comparison, caching, and review storage. The app also imports `DiffsideReview` for the file tree, progress and onboarding timeline. Run `swift test --package-path Packages/DiffsideCore` for the standalone package tests. The Quick plan runs those cases too.
 - `Sources/` contains SwiftUI and AppKit views, review state, and client integrations.
 - `MCP/` builds the `diffside-mcp` command-line target. Xcode embeds it in `Diffside.app/Contents/MacOS/`.
 - `Shared/` keeps the app and helper on the same URL scheme. The test pair uses its own scheme and identifiers.
-- `Tests/` contains Swift Testing suites, window checks, and fixture scripts. `Resources/` contains the app icon, English and Russian strings, and tour frames.
+- `Tests/Headless/`, `Tests/Windows/` and `Tests/Automation/` are synchronized with their test bundles. `Tests/Harness/` contains the test app drivers. Shared fixtures stay in `Tests/`. `Resources/` contains the app icon, English and Russian strings, and tour frames.
 
-When adding a Swift file to the app, include it in both `Diffside` and `DiffsideHarness`. Server sources belong to both MCP targets. Swift Package Manager picks up new files in the core package automatically.
+Xcode tracks `Sources/`, `MCP/` and `Shared/` as synchronized folders. Add app and server files to the corresponding folder to include them in both production and test builds. Keep test-only drivers under `Tests/`. Swift Package Manager discovers core sources automatically. The Xcode configuration is `Diffside.xcodeproj/project.xcproj`.
 
 ### What runs on a pull request?
 
-For public repositories, the [macOS workflow](.github/workflows/ci.yml) checks the source cask, runs the headless test suite, builds the release app, checks installation and packages the source archive. It runs on the standard `xcode-27` runner with Xcode 27.3. To reproduce CI locally, select Xcode 27.3 and run the same scripts in order. Run the window and UI tests locally for interface changes.
+For public repositories, the [macOS workflow](.github/workflows/ci.yml) checks the source cask, runs the headless test suite, compiles all test targets, checks extracted translations, verifies the Command Line Tools build, builds the universal release app, checks installation and packages the source archive. It runs on the standard `xcode-27` runner with Xcode 27.3. Two hosted runs stalled during parallel test execution. CI uses `./test.sh ci` to run the same suite serially. Local `./test.sh` and ⌘U retain parallel execution. To reproduce CI locally, select Xcode 27.3 and run the same scripts in order. Run the window and UI tests locally for interface changes.
 
 New here? Check the [good first issues](https://github.com/denis-egaluev/diffside/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for small tasks with a suggested starting point and a way to verify your change.
 
@@ -50,13 +61,22 @@ New here? Check the [good first issues](https://github.com/denis-egaluev/diffsid
 open -n -a "$PWD/.build/Diffside.app" "$PWD/.build/Diffside-Image-Demo"
 ```
 
-The demo script creates a new repository and refuses to overwrite an existing one. Reuse it across builds. Compare `saved-route` with `main`. Try both text layouts, an image pin, and a draft. For large changes to navigation or rendering, `./Tests/scale.sh` runs a separate windowed test with over a thousand files.
+The demo script creates a new repository and refuses to overwrite an existing one. Reuse it across builds. Compare `saved-route` with `main`. Try both text layouts, an image pin, and a draft. For navigation or rendering changes, `./Tests/scale.sh` runs a separate windowed test with 1,004 files, a large search, fast typing and a file switch. It reports selection-to-draw timings, input handler times and peak RSS. Run `./build.sh` afterwards to restore the normal app.
 
 ### Change text or the tour
 
 Update both `Resources/en.lproj` and `Resources/ru.lproj`. Keep format arguments compatible. Check the result in both languages and look for clipped labels in narrow windows.
 
-To regenerate tour frames on a Retina display, run `./Tests/tour-shots.sh en` and `./Tests/tour-shots.sh ru`. These scripts use sample projects. Check the cursor positions in `Sources/TourDemo.swift` and run `./build.sh` again to restore the normal build.
+To regenerate tour frames on a Retina display, run `./Tests/tour-shots.sh en` and `./Tests/tour-shots.sh ru`. These scripts use sample projects. Check the cursor positions in `Sources/Onboarding/TourDemo.swift` and run `./build.sh` again to restore the normal build.
+
+To compare Russian keys extracted from the app, helper and Core with both translations, compile the full plan first.
+
+```sh
+xcodebuild -quiet build-for-testing -project Diffside.xcodeproj -scheme DiffsideHarness \
+  -testPlan Diffside -destination "platform=macOS,arch=$(uname -m)" \
+  -derivedDataPath "$PWD/.build/Xcode" SWIFT_EMIT_LOC_STRINGS=YES
+python3 Tests/check-localizations.py
+```
 
 ### Regenerate the icon
 

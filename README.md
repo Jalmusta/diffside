@@ -14,7 +14,7 @@ Compare branches, leave feedback on code or images, and check the fix in the sam
 
 ![A reviewer asks for reading time to round up, compares the fix and marks an area on a map](docs/images/demo-en.gif)
 
-<p align="center"><sub>0.1.0 Beta · macOS 15+ · Apple silicon and Intel · English and Russian</sub></p>
+<p align="center"><sub>0.3.0 · macOS 15+ · Apple silicon and Intel · English and Russian</sub></p>
 
 ## Install
 
@@ -73,6 +73,10 @@ In the same comparison, saving a local file without changing its contents keeps 
 
 With **Branch Commits** selected, Diffside compares the target branch with the most recent common ancestor of the two branches. Local changes compare your working tree with `HEAD`, including staged, unstaged and untracked files that Git doesn’t ignore. With both filters on, the comparison runs from the merge base to the working tree. Diffside doesn’t fetch remote branches.
 
+For large images, **Difference** counts changed pixels in scaled-down previews. Hover over the count to see how many pixels Diffside compared. **Preview (100%)** enlarges the preview to the original dimensions. Small changes can still go undetected.
+
+<img src="docs/images/preview-en.png" width="580" alt="Difference shows the changed preview pixels and the Preview (100%) zoom label on a sample map.">
+
 To try the sample map, run `./Tests/image-demo.sh "$PWD/.build/Diffside-Image-Demo" en` in a Diffside checkout. Open the generated folder with **⌘O** and compare `saved-route` with `main`.
 
 </details>
@@ -91,11 +95,12 @@ To try the sample map, run `./Tests/image-demo.sh "$PWD/.build/Diffside-Image-De
 
 ## Update or uninstall
 
-Quit Diffside before updating. Restart connected clients after an upgrade.
+Restart connected clients after an update so they pick up the new MCP server. Your reviews and drafts stay on this Mac.
 
-- **Homebrew** — `brew update` followed by `brew upgrade --cask denis-egaluev/tap/diffside`.
-- **Prebuilt app** — download the new ZIP and replace **Diffside.app** in Applications.
-- **Checkout** — `git pull --ff-only` followed by `./install.sh`.
+- **Prebuilt app, 0.3.0 or later** — choose **Diffside → Check for Updates…**. To check GitHub for stable versions in the background, turn on automatic checks in **Settings → General → App Updates**. By default Diffside checks only on request. You choose when to install.
+- **Prebuilt app, 0.1.0 Beta or 0.2.0** — quit Diffside, download the [latest app ZIP](https://github.com/denis-egaluev/diffside/releases/latest) and replace **Diffside.app** in Applications once to get the updater.
+- **Homebrew** — quit Diffside and run `brew update` followed by `brew upgrade --cask denis-egaluev/tap/diffside`.
+- **Checkout** — quit Diffside and run `git pull --ff-only` followed by `./install.sh`.
 
 Before removing the app, disconnect clients in **Settings → Integrations**. Quit Diffside and run `brew uninstall --cask denis-egaluev/tap/diffside` or move a manual installation to the Trash. Your [local reviews](PRIVACY.md#retention-and-removal) stay on your Mac.
 
@@ -103,7 +108,7 @@ Before removing the app, disconnect clients in **Settings → Integrations**. Qu
 
 [Report a bug or suggest a feature](https://github.com/denis-egaluev/diffside/issues/new/choose) · [Find a first issue](https://github.com/denis-egaluev/diffside/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Report a security issue privately](SECURITY.md)
 
-Open [Diffside.xcodeproj](Diffside.xcodeproj) in Xcode 27 or later. Choose **Diffside** and **My Mac**, then use **⌘R** to run or **⌘U** to test. See [Contributing](CONTRIBUTING.md) for the command-line tests and sample projects.
+Open [Diffside.xcodeproj](Diffside.xcodeproj) in Xcode 27.3 or later. Choose **Diffside** and **My Mac**. Press **⌘R** to run or **⌘U** for the parallel Quick plan without windows. Use `./test.sh all` for the full plan, including UI automation. See [Contributing](CONTRIBUTING.md) for the command-line tests and sample projects.
 
 ## License
 
